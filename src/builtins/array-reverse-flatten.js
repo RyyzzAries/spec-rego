@@ -1,11 +1,19 @@
-// L048-array-reverse-flatten: array.reverse, array.flatten. Its row is in DESIGN.md "Leaves". The seed's stub:
-// everything it registers throws this leaf's not-implemented RegoError; the leaf's pull request replaces it whole.
+// L048-array-reverse-flatten: array.reverse, array.flatten. Its row is in DESIGN.md "Leaves".
+//
+// OPA's array.reverse answers the elements in reverse order. array.flatten splices each element that is itself
+// an array into the result, one level deep, and keeps every other element as it is.
 
-import { notImplemented } from '../core/errors.js';
+import { operandOf } from '../core/operands.js';
 import { defineBuiltin } from '../core/registry.js';
+import { arrayOf } from '../core/value.js';
 
-const LEAF = 'L048-array-reverse-flatten';
-const stub = () => notImplemented(LEAF);
+defineBuiltin('array.reverse', {
+  fn: ([value]) => arrayOf([...operandOf('array.reverse', 1, value, 'array')].reverse()),
+});
 
-defineBuiltin('array.reverse', { fn: stub });
-defineBuiltin('array.flatten', { fn: stub });
+defineBuiltin('array.flatten', {
+  fn: ([value]) => {
+    const items = operandOf('array.flatten', 1, value, 'array');
+    return arrayOf(items.flatMap((item) => (Array.isArray(item) ? item : [item])));
+  },
+});
